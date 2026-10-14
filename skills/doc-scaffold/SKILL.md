@@ -1,6 +1,7 @@
 ---
 name: doc-scaffold
 description: Scaffold project documentation files (README.md, CHANGELOG.md, CONTRIBUTING.md, docs/, etc.) without creating any source code or language-specific configuration. Suitable for brand-new projects or existing repos that lack documentation.
+version: 0.2.0
 ---
 
 # Doc Scaffold

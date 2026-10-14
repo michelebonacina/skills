@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-10-14
+
 ### Added
 - **`doc-scaffold` skill** — A new portable pi skill for project documentation scaffolding. Available in four modes (minimal, basic, extended, custom) that generate `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `LICENSE`, `docs/`, and `.github/` templates. Works on both brand-new and existing projects, with interactive conflict resolution (skip, overwrite, merge, refactor, backup). Creates only documentation files — no source code or language-specific configuration.
 
