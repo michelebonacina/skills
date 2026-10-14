@@ -1,16 +1,19 @@
 ---
 name: auto-dev-workflow
 description: Automatically propose git commit messages and identify documentation updates after any code change. Loads in any project regardless of stack, language, or folder structure. Reads AGENTS.md doc maps when available and falls back to common conventions.
+version: 0.1.0
 ---
 
 # Auto Dev Workflow
 
 ## Overview
 
-After the agent completes any file edit, creation, or deletion, it MUST follow up with two automated steps before considering the task complete:
+After the agent completes any file edit, creation, or deletion, it MUST follow up with four automated steps before considering the task complete:
 
 1. **Propose a git commit message** that summarizes the delta.
-2. **Identify and propose documentation updates** that keep docs in sync with the code.
+2. **Remind about lint / build / test checks** the user should run before committing.
+3. **Draft migration guidance** when breaking changes are detected.
+4. **Identify and propose documentation updates** that keep docs in sync with the code.
 
 This skill is project-agnostic. It inspects the repo to discover structure, doc files, and conventions rather than assuming hardcoded paths.
 
@@ -49,7 +52,41 @@ Message rules:
 - Include `BREAKING CHANGE:` footer when applicable.
 - If multiple logical changes exist, propose splitting into multiple commits.
 
-### Step 3 — Documentation Impact Analysis
+### Step 3 — Lint / Build Check Reminder
+
+Before the commit is finalized, inspect the repo for validation commands the user should run (or may have skipped). This is a reminder, not an enforcement.
+
+Discovery order:
+1. **AGENTS.md** — Look for explicit pre-commit commands (`Before committing, run: ...`).
+2. **Common config files** — Scan `package.json` scripts, `Makefile`, `justfile`, `pyproject.toml`, `Cargo.toml`, Maven/Gradle tasks, etc.
+3. **CI workflows** — Check `.github/workflows/`, `.gitlab-ci.yml`, or similar for lint / test / build job names.
+4. **Known patterns** — `lint`, `test`, `build`, `check`, `fmt`, `typecheck`, `verify`.
+
+Output rules:
+- List only commands that are actually relevant to the files changed (e.g., don't suggest `cargo test` if only `.md` files were edited).
+- If no checks are found, stay silent.
+- If the change is purely docs or generated files, demote urgency.
+
+### Step 4 — Migration Guide Auto-Drafting
+
+Detect breaking changes and draft a migration snippet users can paste into `MIGRATION.md`, `UPGRADING.md`, or a PR description.
+
+Breaking-change signals:
+- Public function / class / endpoint deleted or renamed.
+- Config schema changes (new required fields, removed env vars, renamed keys).
+- Database schema or API contract changes (new required columns, dropped endpoints).
+- Dependency major-version bumps or engine/runtime requirement changes.
+
+How to draft:
+1. Identify deleted/renamed symbols from the diff.
+2. Confirm they are public (not `private`, `_internal`, or module-private).
+3. Produce a **Before / After** code block showing how consumers adapt.
+4. Suggest where to place the snippet (existing migration doc or a new section).
+5. If no migration doc exists, propose creating `MIGRATION.md` or adding a section to `CHANGELOG.md`.
+
+If no breaking changes are detected, skip this step entirely.
+
+### Step 5 — Documentation Impact Analysis
 
 Determine which docs may be stale and propose targeted updates. Search order:
 
@@ -68,21 +105,21 @@ Special handling:
 - **ROADMAP.md / TODO.md**: If a feature is completed or a milestone shifted, tick the item or move it.
 - **API / OpenAPI / Schema docs**: If endpoints, types, or contracts changed, update typedoc, swagger, or schema files.
 
-### Step 4 — Tests & Validation Check
+### Step 6 — Tests & Validation Check
 
 Optionally propose test or validation work:
 - If new features were added without tests, flag the gap and suggest a test file or scenario.
 - If existing tests reference renamed/deleted symbols, note the breakage.
 - Point out any `TODO`, `FIXME`, or `HACK` comments that should now be removed or promoted to issues.
 
-### Step 5 — Version / Package Metadata
+### Step 7 — Version / Package Metadata
 
 If the repo contains version files (`package.json`, `Cargo.toml`, `pyproject.toml`, `version.txt`, etc.) and the change is a user-facing release-worthy event, suggest whether a version bump is warranted and which semver level (patch / minor / major).
 
 ## User Interaction Patterns
 
 - **Default mode**: The agent presents a single consolidated summary with the commit message and doc proposals, then asks: *"Apply doc updates now, or edit the proposals first?"*
-- **Fast mode** (if the user previously said "apply automatically"): The agent applies doc edits immediately after showing the commit message, then reports what changed.
+- **Fast mode** (if the user previously said "apply automatically"): The agent applies doc edits and migration snippets immediately after showing the commit message, then reports what changed.
 - **Skip mode**: If the user says "skip", only the commit message is shown; docs are ignored for this round.
 - **Batch mode**: If multiple rounds of edits occurred, the agent groups everything into one commit message and one doc-update block.
 
@@ -105,6 +142,12 @@ body...
 - **File**: What changed and proposed snippet
 - **File**: ...
 
+## Lint / Build Reminder
+- <command> (relevant to changed files)
+
+## Migration Guide (if breaking changes)
+- **File**: Draft snippet with Before / After blocks
+
 ## Optional Follow-ups
 - Test gap / version bump / cleanup
 ```
@@ -116,6 +159,8 @@ body...
 - **Huge diffs**: If >20 files changed or >500 lines delta, summarize by theme instead of listing every file.
 - **Generated files**: If the change is purely lockfile / build output / generated code, mention it and demote doc-update urgency.
 - **AGENTS.md changes**: If the agent edited `AGENTS.md` itself, ensure the commit message calls that out and verify that no circular doc-update instructions are injected.
+- **False-positive breaking changes**: If a symbol was renamed internally but is not exported, do not flag it as breaking. Check visibility before drafting a migration snippet.
+- **Missing lint configs**: If no lint/build commands are found anywhere, remain silent rather than inventing commands.
 
 ## Cross-project Portability Notes
 

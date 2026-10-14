@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-10-14
+
+### Changed
+- **Enhanced `auto-dev-workflow` skill** with two new automated post-edit steps:
+  - **Lint / Build Check Reminder** — Automatically discovers and suggests relevant validation commands (from `AGENTS.md`, `package.json`, `Makefile`, CI workflows, etc.) to run before committing.
+  - **Migration Guide Auto-Drafting** — Detects breaking changes in public APIs, config schemas, or dependencies and drafts Before/After migration snippets for `MIGRATION.md` or `CHANGELOG.md`.
+
 ### Added
 - **`auto-dev-workflow` skill** — A new portable pi skill that automates post-edit workflows:
   - Automatically proposes a git commit message after any file change, inferring the repo's commit style or defaulting to Conventional Commits.
