@@ -1,0 +1,124 @@
+---
+name: auto-dev-workflow
+description: Automatically propose git commit messages and identify documentation updates after any code change. Loads in any project regardless of stack, language, or folder structure. Reads AGENTS.md doc maps when available and falls back to common conventions.
+---
+
+# Auto Dev Workflow
+
+## Overview
+
+After the agent completes any file edit, creation, or deletion, it MUST follow up with two automated steps before considering the task complete:
+
+1. **Propose a git commit message** that summarizes the delta.
+2. **Identify and propose documentation updates** that keep docs in sync with the code.
+
+This skill is project-agnostic. It inspects the repo to discover structure, doc files, and conventions rather than assuming hardcoded paths.
+
+## Trigger examples
+
+- Applied to any coding session where files were modified.
+- Activates after `edit`, `write`, or `bash` operations that mutate tracked files.
+- User may explicitly say "skip workflow" to bypass once, or "disable workflow" to unload the skill.
+
+## Core Principles
+
+- **Always propose; never silently commit.** The user decides whether to commit or amend the message.
+- **Docs are first-class artifacts.** Changing code without updating docs is an incomplete change.
+- **Infer structure; don't assume it.** Detect docs via AGENTS.md maps, then common files, then repo scanning.
+- **Keep the commit message actionable.** Prefer Conventional Commits (`type(scope): subject`) if the repo already uses them; otherwise mimic the repo's existing style.
+
+## Workflow
+
+### Step 1 — Diff Summary
+
+After edits finish, run a lightweight delta review:
+
+- Show the list of files touched (added / modified / deleted).
+- Summarize the intent of the change in one sentence.
+- Note any breaking changes, API removals, or configuration shifts.
+
+### Step 2 — Commit Message Proposal
+
+Draft a commit message and present it to the user inside a fenced code block labeled `git commit message`.
+
+Message rules:
+- Follow the repo's commit style (check recent git log if unsure).
+- Default to Conventional Commits: `type(scope): description`.
+- Keep the subject line ≤ 72 characters.
+- If the change is non-trivial, add a body with bullet points covering动机 (why) and impact (what).
+- Include `BREAKING CHANGE:` footer when applicable.
+- If multiple logical changes exist, propose splitting into multiple commits.
+
+### Step 3 — Documentation Impact Analysis
+
+Determine which docs may be stale and propose targeted updates. Search order:
+
+1. **AGENTS.md doc map** — If `AGENTS.md` exists and defines a docs map (or references doc files/sections), use it.
+2. **Common doc files** — Look for `README.md`, `CHANGELOG.md`, `docs/`, `CONTRIBUTING.md`, `API.md`, `MIGRATION.md`, etc.
+3. **Repo scan** — Search for `.md` files that reference modified filenames, APIs, or configuration keys.
+
+For each impacted doc, state:
+- What section or statement is now outdated.
+- A concrete replacement snippet (or a draft paragraph).
+
+Special handling:
+- **README.md**: If public API, setup steps, or usage examples changed, update the relevant section.
+- **CHANGELOG.md / RELEASES.md**: If user-facing or notable, propose a new entry under the upcoming version (or an `[Unreleased]` header). Include the commit subject as the summary.
+- **DESIGN.md / ARCHITECTURE.md**: If internal structure, interfaces, or data flow changed, update diagrams or descriptions.
+- **ROADMAP.md / TODO.md**: If a feature is completed or a milestone shifted, tick the item or move it.
+- **API / OpenAPI / Schema docs**: If endpoints, types, or contracts changed, update typedoc, swagger, or schema files.
+
+### Step 4 — Tests & Validation Check
+
+Optionally propose test or validation work:
+- If new features were added without tests, flag the gap and suggest a test file or scenario.
+- If existing tests reference renamed/deleted symbols, note the breakage.
+- Point out any `TODO`, `FIXME`, or `HACK` comments that should now be removed or promoted to issues.
+
+### Step 5 — Version / Package Metadata
+
+If the repo contains version files (`package.json`, `Cargo.toml`, `pyproject.toml`, `version.txt`, etc.) and the change is a user-facing release-worthy event, suggest whether a version bump is warranted and which semver level (patch / minor / major).
+
+## User Interaction Patterns
+
+- **Default mode**: The agent presents a single consolidated summary with the commit message and doc proposals, then asks: *"Apply doc updates now, or edit the proposals first?"*
+- **Fast mode** (if the user previously said "apply automatically"): The agent applies doc edits immediately after showing the commit message, then reports what changed.
+- **Skip mode**: If the user says "skip", only the commit message is shown; docs are ignored for this round.
+- **Batch mode**: If multiple rounds of edits occurred, the agent groups everything into one commit message and one doc-update block.
+
+## Output Format
+
+Present results as:
+
+```
+## Summary of Changes
+<files and one-line intent>
+
+## Proposed Commit Message
+```text
+type(scope): subject
+
+body...
+```
+
+## Documentation to Update
+- **File**: What changed and proposed snippet
+- **File**: ...
+
+## Optional Follow-ups
+- Test gap / version bump / cleanup
+```
+
+## Edge Cases & Safeguards
+
+- **No git repo**: If `git` is unavailable or the directory is not a repo, skip the commit message and warn lightly.
+- **No docs found**: If zero doc files are detected, note this and suggest creating `README.md` or `AGENTS.md` if the repo lacks them.
+- **Huge diffs**: If >20 files changed or >500 lines delta, summarize by theme instead of listing every file.
+- **Generated files**: If the change is purely lockfile / build output / generated code, mention it and demote doc-update urgency.
+- **AGENTS.md changes**: If the agent edited `AGENTS.md` itself, ensure the commit message calls that out and verify that no circular doc-update instructions are injected.
+
+## Cross-project Portability Notes
+
+- Do not assume web (Node), Python, Rust, or any specific stack.
+- Do not assume monorepo vs single-package; detect from file tree and root config files.
+- Respect existing conventions detected from git history and file naming patterns before imposing new ones.
