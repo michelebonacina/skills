@@ -12,6 +12,7 @@ Each skill lives in its own folder under `skills/` and can be copied into your g
 |---|---|
 | [`auto-dev-workflow`](skills/auto-dev-workflow/SKILL.md) | Automatically proposes git commit messages, reminds about lint/build checks, drafts migration guides for breaking changes, and identifies documentation updates after any code change. Works in any project regardless of stack, language, or folder structure. |
 | [`doc-scaffold`](skills/doc-scaffold/SKILL.md) | Scaffolds project documentation files (`README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `docs/`, `.github/` templates, and more) without creating any source code or language-specific configuration. Supports interactive conflict resolution on existing files. |
+| [`github-cli`](skills/github-cli/SKILL.md) | Interact with GitHub repositories via the `gh` CLI — create/view/merge pull requests, manage issues, check CI run status, cut releases, and inspect repo state. Use for GitHub-hosted operations beyond plain local git. Handles missing or unauthenticated `gh` installations gracefully. |
 
 ## Usage
 
