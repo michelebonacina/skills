@@ -29,11 +29,27 @@ Start pi, or run `/reload` in an existing session. Pi can load a relevant skill 
 
 ### auto-dev-workflow
 
-Use after editing files to propose a commit message, relevant checks, and documentation updates. Breaking changes may also produce migration guidance; the skill does not commit automatically.
+When available, this skill is intended to run after file edits, creations, or deletions and propose a commit message, relevant checks, and documentation updates. Breaking changes may also produce migration guidance. It never commits automatically.
+
+Pi may select the skill without a manual command, but automatic selection is not guaranteed. To request it explicitly for a task:
 
 ```text
 /skill:auto-dev-workflow Review my changes and suggest a commit message.
 ```
+
+To encourage consistent automatic use in a project, add this instruction to the project's `AGENTS.md`:
+
+```markdown
+After editing, creating, or deleting files, load the available `auto-dev-workflow` skill and follow its post-edit workflow, including proposing a commit message. Do not commit unless I ask.
+```
+
+To opt out for that project instead, replace the instruction above with:
+
+```markdown
+Do not automatically load or follow `auto-dev-workflow` after file changes, and do not propose a commit message unless I explicitly request one.
+```
+
+These are instructions to the agent, not a guaranteed on/off switch. For a one-time exception, ask pi to skip the workflow or not propose a commit message. To remove the skill from automatic selection altogether, move or remove all installed copies from pi's discovered skill locations and run `/reload` (or restart pi).
 
 ### doc-scaffold
 
@@ -45,10 +61,39 @@ Use to create project documentation. Choose minimal, basic, extended, or custom 
 
 ### github-cli
 
-Use for GitHub pull requests, issues, CI, and releases. It requires `gh` to be installed and authenticated and a GitHub remote; public or destructive actions require confirmation.
+Use for GitHub pull requests, issues, CI, and releases. It requires `gh` to be installed and authenticated (`gh auth login`) and a GitHub remote. The agent asks for confirmation before public or destructive actions, such as creating an issue or merging a pull request.
+
+Example prompts to enter in pi:
+
+**Issues**
 
 ```text
-/skill:github-cli Check the CI status for my current pull request.
+/skill:github-cli List open issues and show me the details of issue #42.
+/skill:github-cli Create an issue titled "Login fails" describing the error I reported.
+```
+
+**Pull requests and CI**
+
+```text
+/skill:github-cli Create a draft pull request for my current branch, using the changes to draft its title and description.
+/skill:github-cli Show me the diff and CI status for pull request #42.
+/skill:github-cli Check the latest GitHub Actions runs and explain any failures.
+/skill:github-cli Merge pull request #42 using squash merge.
+```
+
+**Commit and push**
+
+A local commit uses ordinary git; the skill handles the GitHub-facing steps. For example:
+
+```text
+/skill:github-cli Commit my changes with a suitable message, push the branch, and open a pull request.
+```
+
+**Repository and releases**
+
+```text
+/skill:github-cli Summarize this GitHub repository and list its recent releases.
+/skill:github-cli Prepare a draft release for v1.0.0 with notes based on changes since the previous release.
 ```
 
 ## Contributing

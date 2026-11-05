@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **`github-cli` skill** — A new portable pi skill for interacting with GitHub repositories via the `gh` CLI. Covers creating/viewing/merging pull requests, managing issues, checking CI run status, cutting releases, and inspecting repo state. Use when the user asks to push a change to a PR, open an issue, check CI status, create a release, or any other GitHub-hosted operation beyond plain local git. Handles missing or unauthenticated `gh` installations gracefully.
-- README usage instructions and example prompts for each skill.
+- README usage instructions and example prompts for each skill, including project-level opt-in and opt-out guidance for `auto-dev-workflow` and common `github-cli` workflows.
 
 ## [0.2.0] - 2026-10-14
 
