@@ -2,7 +2,7 @@
 
 A collection of portable [pi coding agent](https://github.com/earendil-works/pi-coding-agent) skills and utilities.
 
-**Current release:** v0.2.0
+**Current release:** v0.3.0
 
 Each skill lives in its own folder under `skills/` and can be copied into your global pi skills directory (`~/.agents/skills/`) to make it available across all your projects.
 
