@@ -7,7 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-06
+
 ### Added
+- **`feature-plan` skill** — A new portable pi skill that turns a one-sentence feature seed into a detailed implementation plan written to `.plans/<yyyymmdd-hhmm>-<slug>.md`. Requirements are elicited through a code-aware interview: the agent inspects the repo first, then asks rounds of at most four broad → specific questions, each with a proposed default, and reads the agreed scope back before authoring. The plan records the seed, a decision table (user answer / accepted default / code finding), out-of-scope items, and sequential steps — each with an intent, per-file changes, before/after code snippets, an acceptance check, a proposed commit message, and a rollback note (one commit per step). Can also execute one step at a time, updating the plan as it goes.
 - **`github-cli` skill** — A new portable pi skill for interacting with GitHub repositories via the `gh` CLI. Covers creating/viewing/merging pull requests, managing issues, checking CI run status, cutting releases, and inspecting repo state. Use when the user asks to push a change to a PR, open an issue, check CI status, create a release, or any other GitHub-hosted operation beyond plain local git. Handles missing or unauthenticated `gh` installations gracefully.
 - README usage instructions and example prompts for each skill, including project-level opt-in and opt-out guidance for `auto-dev-workflow` and common `github-cli` workflows.
 
