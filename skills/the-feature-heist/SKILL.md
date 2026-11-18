@@ -1,5 +1,5 @@
 ---
-name: feature-plan
+name: the-feature-heist
 description: Elicit requirements from a one-sentence seed through a guided, code-aware interview (broad questions first, then specific ones), then write a detailed implementation plan into a timestamped markdown file (.plans/yyyymmdd-hhmm-slug.md) split into sequential steps with concrete file changes, code snippets, acceptance checks, and one proposed commit per step. Use when asked to plan a feature, break down a big change into steps, or produce an implementation plan before coding.
 version: 0.1.0
 ---
