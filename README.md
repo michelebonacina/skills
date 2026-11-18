@@ -12,7 +12,7 @@ Each skill lives in its own folder under `skills/` and can be copied into your g
 |---|---|
 | [`auto-dev-workflow`](skills/auto-dev-workflow/SKILL.md) | Automatically proposes git commit messages, reminds about lint/build checks, drafts migration guides for breaking changes, and identifies documentation updates after any code change. Works in any project regardless of stack, language, or folder structure. |
 | [`doc-me-up`](skills/doc-me-up/SKILL.md) | Scaffolds project documentation files (`README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `docs/`, `.github/` templates, and more) without creating any source code or language-specific configuration. Supports interactive conflict resolution on existing files. |
-| [`github-cli`](skills/github-cli/SKILL.md) | Interact with GitHub repositories via the `gh` CLI — create/view/merge pull requests, manage issues, check CI run status, cut releases, and inspect repo state. Use for GitHub-hosted operations beyond plain local git. Handles missing or unauthenticated `gh` installations gracefully. |
+| [`gh-and-tonic`](skills/gh-and-tonic/SKILL.md) | Interact with GitHub repositories via the `gh` CLI — create/view/merge pull requests, manage issues, check CI run status, cut releases, and inspect repo state. Use for GitHub-hosted operations beyond plain local git. Handles missing or unauthenticated `gh` installations gracefully. |
 | [`feature-plan`](skills/feature-plan/SKILL.md) | Elicits requirements from a one-sentence seed through a guided, code-aware interview (broad questions first, then specific), then writes a detailed implementation plan into a timestamped markdown file (`.plans/yyyymmdd-hhmm-slug.md`) split into sequential steps with concrete file changes, code snippets, acceptance checks, and one proposed commit per step. Executes one step at a time on request. |
 
 ## Usage
@@ -23,7 +23,7 @@ From the repository root, copy the skill folders you want into your global pi sk
 mkdir -p ~/.agents/skills
 cp -r skills/auto-dev-workflow ~/.agents/skills/
 cp -r skills/doc-me-up ~/.agents/skills/
-cp -r skills/github-cli ~/.agents/skills/
+cp -r skills/gh-and-tonic ~/.agents/skills/
 cp -r skills/feature-plan ~/.agents/skills/
 ```
 
@@ -61,7 +61,7 @@ Use to create project documentation. Choose minimal, basic, extended, or custom 
 /skill:doc-me-up Scaffold a README and CHANGELOG for this project.
 ```
 
-### github-cli
+### gh-and-tonic
 
 Use for GitHub pull requests, issues, CI, and releases. It requires `gh` to be installed and authenticated (`gh auth login`) and a GitHub remote. The agent asks for confirmation before public or destructive actions, such as creating an issue or merging a pull request.
 
@@ -70,17 +70,17 @@ Example prompts to enter in pi:
 **Issues**
 
 ```text
-/skill:github-cli List open issues and show me the details of issue #42.
-/skill:github-cli Create an issue titled "Login fails" describing the error I reported.
+/skill:gh-and-tonic List open issues and show me the details of issue #42.
+/skill:gh-and-tonic Create an issue titled "Login fails" describing the error I reported.
 ```
 
 **Pull requests and CI**
 
 ```text
-/skill:github-cli Create a draft pull request for my current branch, using the changes to draft its title and description.
-/skill:github-cli Show me the diff and CI status for pull request #42.
-/skill:github-cli Check the latest GitHub Actions runs and explain any failures.
-/skill:github-cli Merge pull request #42 using squash merge.
+/skill:gh-and-tonic Create a draft pull request for my current branch, using the changes to draft its title and description.
+/skill:gh-and-tonic Show me the diff and CI status for pull request #42.
+/skill:gh-and-tonic Check the latest GitHub Actions runs and explain any failures.
+/skill:gh-and-tonic Merge pull request #42 using squash merge.
 ```
 
 **Commit and push**
@@ -88,14 +88,14 @@ Example prompts to enter in pi:
 A local commit uses ordinary git; the skill handles the GitHub-facing steps. For example:
 
 ```text
-/skill:github-cli Commit my changes with a suitable message, push the branch, and open a pull request.
+/skill:gh-and-tonic Commit my changes with a suitable message, push the branch, and open a pull request.
 ```
 
 **Repository and releases**
 
 ```text
-/skill:github-cli Summarize this GitHub repository and list its recent releases.
-/skill:github-cli Prepare a draft release for v1.0.0 with notes based on changes since the previous release.
+/skill:gh-and-tonic Summarize this GitHub repository and list its recent releases.
+/skill:gh-and-tonic Prepare a draft release for v1.0.0 with notes based on changes since the previous release.
 ```
 
 ### feature-plan

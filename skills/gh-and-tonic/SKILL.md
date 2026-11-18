@@ -1,5 +1,5 @@
 ---
-name: github-cli
+name: gh-and-tonic
 description: Interact with GitHub repositories using the GitHub CLI (gh) — create/view/merge pull requests, manage issues, check CI run status, cut releases, and inspect repo state. Use when the user asks to push a change to a PR, open an issue, check CI status, create a release, or any other GitHub-hosted operation beyond plain local git. Handles missing or unauthenticated gh installations gracefully.
 version: 0.1.0
 ---
