@@ -11,7 +11,7 @@ Each skill lives in its own folder under `skills/` and can be copied into your g
 | Skill | Description |
 |---|---|
 | [`auto-dev-workflow`](skills/auto-dev-workflow/SKILL.md) | Automatically proposes git commit messages, reminds about lint/build checks, drafts migration guides for breaking changes, and identifies documentation updates after any code change. Works in any project regardless of stack, language, or folder structure. |
-| [`doc-scaffold`](skills/doc-scaffold/SKILL.md) | Scaffolds project documentation files (`README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `docs/`, `.github/` templates, and more) without creating any source code or language-specific configuration. Supports interactive conflict resolution on existing files. |
+| [`doc-me-up`](skills/doc-me-up/SKILL.md) | Scaffolds project documentation files (`README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `docs/`, `.github/` templates, and more) without creating any source code or language-specific configuration. Supports interactive conflict resolution on existing files. |
 | [`github-cli`](skills/github-cli/SKILL.md) | Interact with GitHub repositories via the `gh` CLI — create/view/merge pull requests, manage issues, check CI run status, cut releases, and inspect repo state. Use for GitHub-hosted operations beyond plain local git. Handles missing or unauthenticated `gh` installations gracefully. |
 | [`feature-plan`](skills/feature-plan/SKILL.md) | Elicits requirements from a one-sentence seed through a guided, code-aware interview (broad questions first, then specific), then writes a detailed implementation plan into a timestamped markdown file (`.plans/yyyymmdd-hhmm-slug.md`) split into sequential steps with concrete file changes, code snippets, acceptance checks, and one proposed commit per step. Executes one step at a time on request. |
 
@@ -22,7 +22,7 @@ From the repository root, copy the skill folders you want into your global pi sk
 ```bash
 mkdir -p ~/.agents/skills
 cp -r skills/auto-dev-workflow ~/.agents/skills/
-cp -r skills/doc-scaffold ~/.agents/skills/
+cp -r skills/doc-me-up ~/.agents/skills/
 cp -r skills/github-cli ~/.agents/skills/
 cp -r skills/feature-plan ~/.agents/skills/
 ```
@@ -53,12 +53,12 @@ Do not automatically load or follow `auto-dev-workflow` after file changes, and 
 
 These are instructions to the agent, not a guaranteed on/off switch. For a one-time exception, ask pi to skip the workflow or not propose a commit message. To remove the skill from automatic selection altogether, move or remove all installed copies from pi's discovered skill locations and run `/reload` (or restart pi).
 
-### doc-scaffold
+### doc-me-up
 
 Use to create project documentation. Choose minimal, basic, extended, or custom scope when prompted; existing files are skipped by default unless you choose otherwise.
 
 ```text
-/skill:doc-scaffold Scaffold a README and CHANGELOG for this project.
+/skill:doc-me-up Scaffold a README and CHANGELOG for this project.
 ```
 
 ### github-cli
