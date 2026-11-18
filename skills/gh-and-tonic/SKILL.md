@@ -107,5 +107,5 @@ gh api repos/OWNER/REPO          # fallback for anything without a dedicated sub
 
 ## Interaction with Other Skills
 
-- If the user asks to "commit and open a PR", the local commit-message work may follow the `auto-dev-workflow` conventions, but **this skill owns the GitHub-facing steps** (push, PR creation, CI checks).
+- If the user asks to "commit and open a PR", the local commit-message work may follow the `diff-and-dish` conventions, but **this skill owns the GitHub-facing steps** (push, PR creation, CI checks).
 - This skill does not modify files or docs; it only operates on repository state.

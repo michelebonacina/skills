@@ -180,7 +180,7 @@ Skipped (already existed):
 Next steps:
 - Fill in placeholder sections marked with <!-- TODO -->.
 - Run agent-init if you also need an AGENTS.md for AI agent instructions.
-- Once development starts, auto-dev-workflow will keep these docs in sync.
+- Once development starts, diff-and-dish will keep these docs in sync.
 ```
 
 ## User Interaction Patterns

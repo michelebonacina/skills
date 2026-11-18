@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Renamed the `auto-dev-workflow` skill to `diff-and-dish`.
+
 - Renamed the `github-cli` skill to `gh-and-tonic`.
 
 - Renamed the `doc-scaffold` skill to `doc-me-up`.

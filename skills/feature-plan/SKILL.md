@@ -323,7 +323,7 @@ When the user says "execute step N" / "apply the plan" / "run the next step":
 3. Implement exactly that step — do not fold in later steps.
 4. Run the step's acceptance check.
 5. Update the plan: tick the checkbox, set `Status`, append to a short execution log (date, commit hash or note if not committed).
-6. Propose the step's commit message (via `auto-dev-workflow` if available) and wait for approval.
+6. Propose the step's commit message (via `diff-and-dish` if available) and wait for approval.
 7. Stop. One step per user request unless told "continue".
 
 If reality diverges from the plan (file moved, API changed, step too big), **update the plan file first**, note the deviation, then implement. Never silently deviate.

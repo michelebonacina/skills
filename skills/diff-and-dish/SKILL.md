@@ -1,5 +1,5 @@
 ---
-name: auto-dev-workflow
+name: diff-and-dish
 description: Automatically propose git commit messages and identify documentation updates after any code change. Loads in any project regardless of stack, language, or folder structure. Reads AGENTS.md doc maps when available and falls back to common conventions.
 version: 0.1.0
 ---
