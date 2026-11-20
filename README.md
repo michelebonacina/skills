@@ -2,7 +2,7 @@
 
 A collection of portable skills for coding agents.
 
-**Current release:** v0.3.0
+**Current release:** v0.4.0
 
 Each skill lives in its own folder under `skills/` and can be installed for supported coding agents.
 
