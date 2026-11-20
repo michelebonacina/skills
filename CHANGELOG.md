@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`train-on-the-job` skill** — Tutors learners while building real projects in small, explained steps, with optional persistent progress notes and an opt-in project instruction for resuming training across sessions. Includes four working modes, from agent demonstration to independent design and review, and tracks evidence of learner competence separately from project verification.
+
 ## [0.4.0] - 2026-11-20
 
 - Documented commands to list, check, update, and remove installed skills.

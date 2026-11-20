@@ -14,6 +14,7 @@ Each skill lives in its own folder under `skills/` and can be installed for supp
 | [`doc-me-up`](skills/doc-me-up/SKILL.md) | Scaffolds project documentation files (`README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `docs/`, `.github/` templates, and more) without creating any source code or language-specific configuration. Supports interactive conflict resolution on existing files. |
 | [`gh-and-tonic`](skills/gh-and-tonic/SKILL.md) | Interact with GitHub repositories via the `gh` CLI — create/view/merge pull requests, manage issues, check CI run status, cut releases, and inspect repo state. Use for GitHub-hosted operations beyond plain local git. Handles missing or unauthenticated `gh` installations gracefully. |
 | [`the-feature-heist`](skills/the-feature-heist/SKILL.md) | Elicits requirements from a one-sentence seed through a guided, code-aware interview (broad questions first, then specific), then writes a detailed implementation plan into a timestamped markdown file (`.plans/yyyymmdd-hhmm-slug.md`) split into sequential steps with concrete file changes, code snippets, acceptance checks, and one proposed commit per step. Executes one step at a time on request. |
+| [`train-on-the-job`](skills/train-on-the-job/SKILL.md) | Tutors a learner in a language, framework, or other technical competence while building a real project in small, explained steps. Supports hands-on learning, incremental implementation, and resuming a project-based training session. |
 
 ## Usage
 
@@ -127,6 +128,19 @@ Use the-feature-heist skill to plan adding user invitations to the app.
 Use the-feature-heist skill to plan the OAuth login feature — the seed is enough, ask me what you need.
 Use the-feature-heist skill to execute step 2 of the newest plan in .plans/.
 ```
+
+### train-on-the-job
+
+Use to learn a technical skill while building a real project, whether starting from scratch or working in an existing codebase. The agent agrees on a small step, implements it by default, explains and checks it, and then waits for your questions or an explicit request to continue. Choose a working mode, from agent demonstration to independent design and review. The agent tracks what you understand, apply, and demonstrate independently separately from what the project delivers.
+
+```text
+Use train-on-the-job to teach me Go while we build the project I need. I'm new to Go; let's start with one small step.
+Use train-on-the-job to resume my training, review my progress, and suggest the next step.
+```
+
+During setup, the agent offers to keep concise progress and history notes in `.docs/totj/` or another location you choose. It asks for permission to create and routinely update them, and separately before changing Git exclusions. You can choose a local exclusion such as `.git/info/exclude`, or a shared `.gitignore` rule; already tracked files are not made untracked by ignoring them. Ignored notes are neither encrypted nor backed up by Git. If you decline notes, training can continue, but progress may not persist across sessions.
+
+The agent can also propose an opt-in `AGENTS.md` instruction to remind future sessions to load the skill and notes, without authorizing code edits. Review it before accepting: a tracked instruction may affect teammates. The skill must be installed and discoverable, and automatic loading is not guaranteed. Pause, resume, or end training whenever you wish; explicitly invoke the skill if needed.
 
 ## Contributing
 
