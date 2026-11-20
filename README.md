@@ -16,7 +16,7 @@ Each skill lives in its own folder under `skills/` and can be installed for supp
 | [`the-feature-heist`](skills/the-feature-heist/SKILL.md) | Elicits requirements from a one-sentence seed through a guided, code-aware interview (broad questions first, then specific), then writes a detailed implementation plan into a timestamped markdown file (`.plans/yyyymmdd-hhmm-slug.md`) split into sequential steps with concrete file changes, code snippets, acceptance checks, and one proposed commit per step. Executes one step at a time on request. |
 | [`train-on-the-job`](skills/train-on-the-job/SKILL.md) | Tutors a learner in a language, framework, or other technical competence while building a real project in small, explained steps. Supports hands-on learning, incremental implementation, and resuming a project-based training session. |
 
-## Usage
+## Installation
 
 From the project where you want to use the skills, run:
 
@@ -26,7 +26,7 @@ npx skills@latest add michelebonacina/skills
 
 Follow the prompts to select skills and agents. Installation scope and location depend on your selections. Restart or reload your agent if needed.
 
-### Manage installed skills
+## Manage installed skills
 
 Run these commands from your project directory:
 
@@ -46,11 +46,11 @@ npx skills@latest remove <skill-name>
 
 Replace `<skill-name>` with the skill's name. Add `-g` to any of these commands to target globally installed skills. Without `-g`, `list` and `remove` target project skills; `check` and `update` may prompt for a scope or choose one automatically in non-interactive sessions.
 
-### Using skills
+## Using skills
 
 A compatible agent may select a relevant skill automatically, or you can request it by name. The examples below are prompts for your agent, not shell commands.
 
-### diff-and-dish
+## diff-and-dish
 
 When available, this skill is intended to run after file edits, creations, or deletions and propose a commit message, relevant checks, and documentation updates. Breaking changes may also produce migration guidance. It never commits automatically.
 
@@ -74,7 +74,7 @@ Do not automatically load or follow `diff-and-dish` after file changes, and do n
 
 These are instructions to the agent, not a guaranteed on/off switch. For a one-time exception, ask your agent to skip the workflow or not propose a commit message. To remove the skill from automatic selection, remove all installed copies from the locations your agent discovers, then reload or restart the agent if needed.
 
-### doc-me-up
+## doc-me-up
 
 Use to create project documentation. Choose minimal, basic, extended, or custom scope when prompted; existing files are skipped by default unless you choose otherwise.
 
@@ -82,7 +82,7 @@ Use to create project documentation. Choose minimal, basic, extended, or custom 
 Use the doc-me-up skill to scaffold a README and CHANGELOG for this project.
 ```
 
-### gh-and-tonic
+## gh-and-tonic
 
 Use for GitHub pull requests, issues, CI, and releases. It requires `gh` to be installed and authenticated (`gh auth login`) and a GitHub remote. The agent asks for confirmation before public or destructive actions, such as creating an issue or merging a pull request.
 
@@ -119,7 +119,7 @@ Use the gh-and-tonic skill to summarize this GitHub repository and list its rece
 Use the gh-and-tonic skill to prepare a draft release for v1.0.0 with notes based on changes since the previous release.
 ```
 
-### the-feature-heist
+## the-feature-heist
 
 Use before implementing a large feature. You only need to supply a one-sentence seed — the skill inspects the code, interviews you with a few broad questions round by round (each with a proposed default you can accept), reads back the agreed scope, and then writes the plan to `.plans/<yyyymmdd-hhmm>-<slug>.md` (add `.plans/` to `.gitignore` to keep plans out of commits). Each step is one reviewable commit with its own code snippets, acceptance check, and proposed commit message.
 
@@ -129,7 +129,7 @@ Use the-feature-heist skill to plan the OAuth login feature — the seed is enou
 Use the-feature-heist skill to execute step 2 of the newest plan in .plans/.
 ```
 
-### train-on-the-job
+## train-on-the-job
 
 Use to learn a technical skill while building a real project, whether starting from scratch or working in an existing codebase. The agent agrees on a small step, implements it by default, explains and checks it, and then waits for your questions or an explicit request to continue. Choose a working mode, from agent demonstration to independent design and review. The agent tracks what you understand, apply, and demonstrate independently separately from what the project delivers.
 
