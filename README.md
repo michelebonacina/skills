@@ -1,10 +1,10 @@
-# pi-adds
+# Skills
 
-A collection of portable [pi coding agent](https://github.com/earendil-works/pi-coding-agent) skills and utilities.
+A collection of portable skills for coding agents.
 
 **Current release:** v0.3.0
 
-Each skill lives in its own folder under `skills/` and can be copied into your global pi skills directory (`~/.agents/skills/`) to make it available across all your projects.
+Each skill lives in its own folder under `skills/` and can be installed for supported coding agents.
 
 ## Skills
 
@@ -17,29 +17,49 @@ Each skill lives in its own folder under `skills/` and can be copied into your g
 
 ## Usage
 
-From the repository root, copy the skill folders you want into your global pi skills directory:
+From the project where you want to use the skills, run:
 
 ```bash
-mkdir -p ~/.agents/skills
-cp -r skills/diff-and-dish ~/.agents/skills/
-cp -r skills/doc-me-up ~/.agents/skills/
-cp -r skills/gh-and-tonic ~/.agents/skills/
-cp -r skills/the-feature-heist ~/.agents/skills/
+npx skills@latest add michelebonacina/skills
 ```
 
-Start pi, or run `/reload` in an existing session. Pi can load a relevant skill automatically when you describe your task; use `/skill:<name>` to explicitly load it. The examples below are prompts to enter in pi, not shell commands.
+Follow the prompts to select skills and agents. Installation scope and location depend on your selections. Restart or reload your agent if needed.
+
+### Manage installed skills
+
+Run these commands from your project directory:
+
+```bash
+# List installed skills
+npx skills@latest list
+
+# Check for updates
+npx skills@latest check
+
+# Update installed skills
+npx skills@latest update
+
+# Remove a skill by name
+npx skills@latest remove <skill-name>
+```
+
+Replace `<skill-name>` with the skill's name. Add `-g` to any of these commands to target globally installed skills. Without `-g`, `list` and `remove` target project skills; `check` and `update` may prompt for a scope or choose one automatically in non-interactive sessions.
+
+### Using skills
+
+A compatible agent may select a relevant skill automatically, or you can request it by name. The examples below are prompts for your agent, not shell commands.
 
 ### diff-and-dish
 
 When available, this skill is intended to run after file edits, creations, or deletions and propose a commit message, relevant checks, and documentation updates. Breaking changes may also produce migration guidance. It never commits automatically.
 
-Pi may select the skill without a manual command, but automatic selection is not guaranteed. To request it explicitly for a task:
+Your agent may select the skill automatically, but selection is not guaranteed. To request it explicitly for a task:
 
 ```text
-/skill:diff-and-dish Review my changes and suggest a commit message.
+Use the diff-and-dish skill to review my changes and suggest a commit message.
 ```
 
-To encourage consistent automatic use in a project, add this instruction to the project's `AGENTS.md`:
+To encourage consistent automatic use in a project, add this instruction to the project's `AGENTS.md` (or your agent's equivalent instructions file):
 
 ```markdown
 After editing, creating, or deleting files, load the available `diff-and-dish` skill and follow its post-edit workflow, including proposing a commit message. Do not commit unless I ask.
@@ -51,36 +71,36 @@ To opt out for that project instead, replace the instruction above with:
 Do not automatically load or follow `diff-and-dish` after file changes, and do not propose a commit message unless I explicitly request one.
 ```
 
-These are instructions to the agent, not a guaranteed on/off switch. For a one-time exception, ask pi to skip the workflow or not propose a commit message. To remove the skill from automatic selection altogether, move or remove all installed copies from pi's discovered skill locations and run `/reload` (or restart pi).
+These are instructions to the agent, not a guaranteed on/off switch. For a one-time exception, ask your agent to skip the workflow or not propose a commit message. To remove the skill from automatic selection, remove all installed copies from the locations your agent discovers, then reload or restart the agent if needed.
 
 ### doc-me-up
 
 Use to create project documentation. Choose minimal, basic, extended, or custom scope when prompted; existing files are skipped by default unless you choose otherwise.
 
 ```text
-/skill:doc-me-up Scaffold a README and CHANGELOG for this project.
+Use the doc-me-up skill to scaffold a README and CHANGELOG for this project.
 ```
 
 ### gh-and-tonic
 
 Use for GitHub pull requests, issues, CI, and releases. It requires `gh` to be installed and authenticated (`gh auth login`) and a GitHub remote. The agent asks for confirmation before public or destructive actions, such as creating an issue or merging a pull request.
 
-Example prompts to enter in pi:
+Example prompts for your agent:
 
 **Issues**
 
 ```text
-/skill:gh-and-tonic List open issues and show me the details of issue #42.
-/skill:gh-and-tonic Create an issue titled "Login fails" describing the error I reported.
+Use the gh-and-tonic skill to list open issues and show me the details of issue #42.
+Use the gh-and-tonic skill to create an issue titled "Login fails" describing the error I reported.
 ```
 
 **Pull requests and CI**
 
 ```text
-/skill:gh-and-tonic Create a draft pull request for my current branch, using the changes to draft its title and description.
-/skill:gh-and-tonic Show me the diff and CI status for pull request #42.
-/skill:gh-and-tonic Check the latest GitHub Actions runs and explain any failures.
-/skill:gh-and-tonic Merge pull request #42 using squash merge.
+Use the gh-and-tonic skill to create a draft pull request for my current branch, using the changes to draft its title and description.
+Use the gh-and-tonic skill to show me the diff and CI status for pull request #42.
+Use the gh-and-tonic skill to check the latest GitHub Actions runs and explain any failures.
+Use the gh-and-tonic skill to merge pull request #42 using squash merge.
 ```
 
 **Commit and push**
@@ -88,14 +108,14 @@ Example prompts to enter in pi:
 A local commit uses ordinary git; the skill handles the GitHub-facing steps. For example:
 
 ```text
-/skill:gh-and-tonic Commit my changes with a suitable message, push the branch, and open a pull request.
+Use the gh-and-tonic skill to commit my changes with a suitable message, push the branch, and open a pull request.
 ```
 
 **Repository and releases**
 
 ```text
-/skill:gh-and-tonic Summarize this GitHub repository and list its recent releases.
-/skill:gh-and-tonic Prepare a draft release for v1.0.0 with notes based on changes since the previous release.
+Use the gh-and-tonic skill to summarize this GitHub repository and list its recent releases.
+Use the gh-and-tonic skill to prepare a draft release for v1.0.0 with notes based on changes since the previous release.
 ```
 
 ### the-feature-heist
@@ -103,9 +123,9 @@ A local commit uses ordinary git; the skill handles the GitHub-facing steps. For
 Use before implementing a large feature. You only need to supply a one-sentence seed — the skill inspects the code, interviews you with a few broad questions round by round (each with a proposed default you can accept), reads back the agreed scope, and then writes the plan to `.plans/<yyyymmdd-hhmm>-<slug>.md` (add `.plans/` to `.gitignore` to keep plans out of commits). Each step is one reviewable commit with its own code snippets, acceptance check, and proposed commit message.
 
 ```text
-/skill:the-feature-heist Add user invitations to the app.
-/skill:the-feature-heist Plan the OAuth login feature — the seed is enough, ask me what you need.
-/skill:the-feature-heist Execute step 2 of the newest plan in .plans/.
+Use the-feature-heist skill to plan adding user invitations to the app.
+Use the-feature-heist skill to plan the OAuth login feature — the seed is enough, ask me what you need.
+Use the-feature-heist skill to execute step 2 of the newest plan in .plans/.
 ```
 
 ## Contributing

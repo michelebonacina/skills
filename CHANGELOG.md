@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Documented commands to list, check, update, and remove installed skills.
+
+- Updated installation instructions to use `npx skills@latest add michelebonacina/skills` and made current documentation agent-neutral.
+
 - Renamed the `feature-plan` skill to `the-feature-heist`.
 
 - Renamed the `auto-dev-workflow` skill to `diff-and-dish`.
