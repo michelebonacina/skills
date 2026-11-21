@@ -4,7 +4,7 @@ description: Tutor a learner in a language, framework, or other technical compet
 version: 0.1.0
 ---
 
-# Train on the Job
+# train-on-the-job
 
 Teach through a real project the learner needs, whether new or existing. Assess two outcomes separately: **project progress** (useful, maintainable software and evidence that it works) and **learning progress** (what the learner understands, can apply, and can do independently). Working code does not prove learning, and a teaching exercise does not justify unsafe or fragile code. Help the learner take more responsibility over time without setting a pace for them.
 

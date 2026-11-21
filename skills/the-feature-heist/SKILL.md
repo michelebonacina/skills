@@ -4,7 +4,7 @@ description: Elicit requirements from a one-sentence seed through a guided, code
 version: 0.1.0
 ---
 
-# Feature Plan
+# the-feature-heist
 
 ## Overview
 

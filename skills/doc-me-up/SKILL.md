@@ -4,7 +4,7 @@ description: Scaffold project documentation files (README.md, CHANGELOG.md, CONT
 version: 0.2.0
 ---
 
-# Doc Scaffold
+# doc-me-up
 
 ## Overview
 

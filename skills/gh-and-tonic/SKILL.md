@@ -4,7 +4,7 @@ description: Interact with GitHub repositories using the GitHub CLI (gh) — cre
 version: 0.1.0
 ---
 
-# GitHub CLI
+# gh-and-tonic
 
 ## Overview
 

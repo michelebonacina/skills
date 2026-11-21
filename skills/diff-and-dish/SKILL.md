@@ -4,7 +4,7 @@ description: Automatically propose git commit messages and identify documentatio
 version: 0.1.0
 ---
 
-# Auto Dev Workflow
+# diff-and-dish
 
 ## Overview
 
