@@ -1,19 +1,20 @@
 ---
 name: diff-and-dish
-description: Automatically propose git commit messages and identify documentation updates after any code change. Loads in any project regardless of stack, language, or folder structure. Reads AGENTS.md doc maps when available and falls back to common conventions.
-version: 0.1.0
+description: Automatically propose git commit messages and identify documentation updates after any code change, then ask for explicit confirmation before staging and committing the updated files. Loads in any project regardless of stack, language, or folder structure. Reads AGENTS.md doc maps when available and falls back to common conventions.
+version: 0.2.0
 ---
 
 # diff-and-dish
 
 ## Overview
 
-After the agent completes any file edit, creation, or deletion, it MUST follow up with four automated steps before considering the task complete:
+After the agent completes any file edit, creation, or deletion, it MUST follow up with this post-edit workflow before considering the task complete:
 
 1. **Propose a git commit message** that summarizes the delta.
 2. **Remind about lint / build / test checks** the user should run before committing.
 3. **Draft migration guidance** when breaking changes are detected.
 4. **Identify and propose documentation updates** that keep docs in sync with the code.
+5. **Ask for commit confirmation** at the end of the response, and stage and commit the updated files only after explicit user confirmation.
 
 This skill is project-agnostic. It inspects the repo to discover structure, doc files, and conventions rather than assuming hardcoded paths.
 
@@ -25,7 +26,7 @@ This skill is project-agnostic. It inspects the repo to discover structure, doc 
 
 ## Core Principles
 
-- **Always propose; never silently commit.** The user decides whether to commit or amend the message.
+- **Always propose; never commit without explicit confirmation.** The user decides whether to commit or amend the message. Approval of file edits or documentation updates is not commit confirmation.
 - **Docs are first-class artifacts.** Changing code without updating docs is an incomplete change.
 - **Infer structure; don't assume it.** Detect docs via AGENTS.md maps, then common files, then repo scanning.
 - **Keep the commit message actionable.** Prefer Conventional Commits (`type(scope): subject`) if the repo already uses them; otherwise mimic the repo's existing style.
@@ -116,12 +117,25 @@ Optionally propose test or validation work:
 
 If the repo contains version files (`package.json`, `Cargo.toml`, `pyproject.toml`, `version.txt`, etc.) and the change is a user-facing release-worthy event, suggest whether a version bump is warranted and which semver level (patch / minor / major).
 
+### Step 8 — Commit Confirmation and Execution
+
+End every post-edit response with a **Commit Confirmation** section asking: *"Should I stage the updated files and commit them using the proposed commit message above?"*
+
+- **NEVER run `git commit` without explicit user confirmation in a subsequent message.** This rule applies in every mode, including fast mode and batch mode, and overrides any general instruction to apply changes automatically.
+- Do not stage or commit files while presenting the proposal. Documentation approval, file-edit approval, or an earlier request to make changes does not count as commit confirmation.
+- If the user declines or does not answer, leave the changes uncommitted and stop.
+- If the user requests a different message, revise the proposal and ask for confirmation again.
+- If the user explicitly confirms, stage only the files updated for the current task, including any approved documentation updates, and commit them using the proposed commit message. Use explicit file paths with `git add -- <file>...`; do not use `git add .`, `git add -A`, or `git commit -a`, which could include unrelated changes.
+- Preserve the proposed subject and body exactly when committing. If the user confirmed a revised message, use that revised message instead.
+- After committing, report the commit hash and confirm that only the intended files were included. If staging or committing fails, report the error without retrying automatically.
+- If multiple commits were proposed, identify the files and message for each commit and obtain confirmation for that plan before creating the commits separately.
+
 ## User Interaction Patterns
 
-- **Default mode**: The agent presents a single consolidated summary with the commit message and doc proposals, then asks: *"Apply doc updates now, or edit the proposals first?"*
-- **Fast mode** (if the user previously said "apply automatically"): The agent applies doc edits and migration snippets immediately after showing the commit message, then reports what changed.
-- **Skip mode**: If the user says "skip", only the commit message is shown; docs are ignored for this round.
-- **Batch mode**: If multiple rounds of edits occurred, the agent groups everything into one commit message and one doc-update block.
+- **Default mode**: The agent presents a single consolidated summary with the commit message and doc proposals. Any documentation questions come before the final commit-confirmation question.
+- **Fast mode** (if the user previously said "apply automatically"): The agent applies doc edits and migration snippets immediately after showing the commit message, then reports what changed. It still MUST wait for explicit commit confirmation before staging or committing.
+- **Skip mode**: If the user says "skip", only the commit message and commit-confirmation question are shown; docs are ignored for this round.
+- **Batch mode**: If multiple rounds of edits occurred, the agent groups everything into one commit message and one doc-update block, then asks for commit confirmation.
 
 ## Output Format
 
@@ -150,11 +164,14 @@ body...
 
 ## Optional Follow-ups
 - Test gap / version bump / cleanup
+
+## Commit Confirmation
+Should I stage the updated files and commit them using the proposed commit message above?
 ```
 
 ## Edge Cases & Safeguards
 
-- **No git repo**: If `git` is unavailable or the directory is not a repo, skip the commit message and warn lightly.
+- **No git repo**: If `git` is unavailable or the directory is not a repo, skip the commit message and commit-confirmation question and warn lightly.
 - **No docs found**: If zero doc files are detected, note this and suggest creating `README.md` or `AGENTS.md` if the repo lacks them.
 - **Huge diffs**: If >20 files changed or >500 lines delta, summarize by theme instead of listing every file.
 - **Generated files**: If the change is purely lockfile / build output / generated code, mention it and demote doc-update urgency.

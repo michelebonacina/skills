@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`gl-and-tonic` skill** — Covers GitLab merge requests, issues, CI pipelines, releases, and project inspection via `glab`, with support for self-managed hosts and confirmation before publishing or destructive actions.
 
 ### Changed
+- **`diff-and-dish` v0.2.0** — Now ends each post-edit response by asking for explicit confirmation to stage and commit the updated files with the proposed commit message. Commits are never created without confirmation, and only intended files are staged after approval.
 - Replaced the root README's skills table with linked skill headings and moved usage instructions and examples into per-skill READMEs. Installation and management commands remain in the root README.
 
 ### Fixed
