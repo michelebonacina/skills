@@ -1,7 +1,7 @@
 ---
 name: diff-and-dish
-description: Automatically propose git commit messages and identify documentation updates after any code change, then ask for explicit confirmation before staging and committing the updated files. Loads in any project regardless of stack, language, or folder structure. Reads AGENTS.md doc maps when available and falls back to common conventions.
-version: 0.2.0
+description: After file changes, propose a git commit message and any documentation updates. Ask for explicit confirmation before applying the proposed documentation edits, then ask separately before staging and committing. Works in any project, using AGENTS.md doc maps or common conventions.
+version: 0.3.0
 ---
 
 # diff-and-dish
@@ -13,8 +13,8 @@ After the agent completes any file edit, creation, or deletion, it MUST follow u
 1. **Propose a git commit message** that summarizes the delta.
 2. **Remind about lint / build / test checks** the user should run before committing.
 3. **Draft migration guidance** when breaking changes are detected.
-4. **Identify and propose documentation updates** that keep docs in sync with the code.
-5. **Ask for commit confirmation** at the end of the response, and stage and commit the updated files only after explicit user confirmation.
+4. **Propose documentation updates** and wait for explicit confirmation before applying them.
+5. **Ask separately for commit confirmation** after the documentation decision, or immediately if no documentation changes are proposed. Wait for explicit confirmation before staging or committing.
 
 This skill is project-agnostic. It inspects the repo to discover structure, doc files, and conventions rather than assuming hardcoded paths.
 
@@ -26,8 +26,8 @@ This skill is project-agnostic. It inspects the repo to discover structure, doc 
 
 ## Core Principles
 
-- **Always propose; never commit without explicit confirmation.** The user decides whether to commit or amend the message. Approval of file edits or documentation updates is not commit confirmation.
-- **Docs are first-class artifacts.** Changing code without updating docs is an incomplete change.
+- **Documentation approval and commit approval are separate.** Approval to edit docs is not approval to stage or commit. Approval to stage and commit does not authorize documentation edits.
+- **Docs are first-class artifacts.** Flag stale docs and propose concrete fixes, but leave them untouched if the user declines or has not approved the proposal.
 - **Infer structure; don't assume it.** Detect docs via AGENTS.md maps, then common files, then repo scanning.
 - **Keep the commit message actionable.** Prefer Conventional Commits (`type(scope): subject`) if the repo already uses them; otherwise mimic the repo's existing style.
 
@@ -43,13 +43,13 @@ After edits finish, run a lightweight delta review:
 
 ### Step 2 — Commit Message Proposal
 
-Draft a commit message and present it to the user inside a fenced code block labeled `git commit message`.
+Draft a commit message and present it to the user in a fenced code block under **Proposed Commit Message**.
 
 Message rules:
 - Follow the repo's commit style (check recent git log if unsure).
 - Default to Conventional Commits: `type(scope): description`.
 - Keep the subject line ≤ 72 characters.
-- If the change is non-trivial, add a body with bullet points covering动机 (why) and impact (what).
+- If the change is non-trivial, add a body with bullet points covering why it was made and what it affects.
 - Include `BREAKING CHANGE:` footer when applicable.
 - If multiple logical changes exist, propose splitting into multiple commits.
 
@@ -89,7 +89,7 @@ If no breaking changes are detected, skip this step entirely.
 
 ### Step 5 — Documentation Impact Analysis
 
-Determine which docs may be stale and propose targeted updates. Search order:
+Determine which docs may be stale and propose targeted updates without editing files. Include any proposed migration notes from Step 4. Search order:
 
 1. **AGENTS.md doc map** — If `AGENTS.md` exists and defines a docs map (or references doc files/sections), use it.
 2. **Common doc files** — Look for `README.md`, `CHANGELOG.md`, `docs/`, `CONTRIBUTING.md`, `API.md`, `MIGRATION.md`, etc.
@@ -99,12 +99,12 @@ For each impacted doc, state:
 - What section or statement is now outdated.
 - A concrete replacement snippet (or a draft paragraph).
 
-Special handling:
-- **README.md**: If public API, setup steps, or usage examples changed, update the relevant section.
-- **CHANGELOG.md / RELEASES.md**: If user-facing or notable, propose a new entry under the upcoming version (or an `[Unreleased]` header). Include the commit subject as the summary.
-- **DESIGN.md / ARCHITECTURE.md**: If internal structure, interfaces, or data flow changed, update diagrams or descriptions.
-- **ROADMAP.md / TODO.md**: If a feature is completed or a milestone shifted, tick the item or move it.
-- **API / OpenAPI / Schema docs**: If endpoints, types, or contracts changed, update typedoc, swagger, or schema files.
+Examples of changes to propose:
+- **README.md**: Revise sections about changed public APIs, setup steps, or usage examples.
+- **CHANGELOG.md / RELEASES.md**: Draft an entry for notable changes under the upcoming version or `[Unreleased]`. Include the commit subject as the summary.
+- **DESIGN.md / ARCHITECTURE.md**: Revise diagrams or descriptions for changes to internal structure, interfaces, or data flow.
+- **ROADMAP.md / TODO.md**: Mark an item complete or move it if a milestone shifted.
+- **API / OpenAPI / Schema docs**: Revise generated or handwritten references to reflect changed endpoints, types, or contracts.
 
 ### Step 6 — Tests & Validation Check
 
@@ -117,31 +117,37 @@ Optionally propose test or validation work:
 
 If the repo contains version files (`package.json`, `Cargo.toml`, `pyproject.toml`, `version.txt`, etc.) and the change is a user-facing release-worthy event, suggest whether a version bump is warranted and which semver level (patch / minor / major).
 
-### Step 8 — Commit Confirmation and Execution
+### Step 8 — Documentation Confirmation
 
-End every post-edit response with a **Commit Confirmation** section asking: *"Should I stage the updated files and commit them using the proposed commit message above?"*
+If there are proposed documentation changes, end the response by asking: *"Should I apply the proposed documentation updates?"* Do not ask to stage and commit in the same response.
 
-- **NEVER run `git commit` without explicit user confirmation in a subsequent message.** This rule applies in every mode, including fast mode and batch mode, and overrides any general instruction to apply changes automatically.
-- Do not stage or commit files while presenting the proposal. Documentation approval, file-edit approval, or an earlier request to make changes does not count as commit confirmation.
-- If the user declines or does not answer, leave the changes uncommitted and stop.
-- If the user requests a different message, revise the proposal and ask for confirmation again.
-- If the user explicitly confirms, stage only the files updated for the current task, including any approved documentation updates, and commit them using the proposed commit message. Use explicit file paths with `git add -- <file>...`; do not use `git add .`, `git add -A`, or `git commit -a`, which could include unrelated changes.
-- Preserve the proposed subject and body exactly when committing. If the user confirmed a revised message, use that revised message instead.
-- After committing, report the commit hash and confirm that only the intended files were included. If staging or committing fails, report the error without retrying automatically.
-- If multiple commits were proposed, identify the files and message for each commit and obtain confirmation for that plan before creating the commits separately.
+- Wait for explicit confirmation in a subsequent user message before creating, editing, or deleting any files as part of the documentation proposal, including changelogs and migration notes. A standing preference to apply changes automatically is not confirmation.
+- If the user approves all or part of the proposal, apply only the approved edits, report what changed, and move to Step 9. Do not restart the workflow just because those doc edits changed files.
+- If the user declines or skips the updates, leave the docs untouched and move to Step 9 with the existing changes. If the answer is unclear, ask for clarification; if there is no answer, wait without editing, staging, or committing.
+- If no documentation updates are proposed, skip straight to Step 9.
+
+### Step 9 — Commit Confirmation and Execution
+
+If Git is available and the directory is a Git repository, show the final list of files and the commit message, revised if needed to reflect the documentation decision. Then ask: *"Should I stage these files and commit them using the proposed message?"*
+
+- **Never stage or commit without explicit confirmation in a subsequent user message.** Approval of documentation or other file edits, a standing preference, or an earlier request is not confirmation of the final commit proposal.
+- If the user declines or does not answer, do not stage or commit anything. If the user asks to change the message or file list, revise the proposal and ask again.
+- After approval, check that the changes still match the approved scope. If unrelated changes are staged or mixed into an approved file, stop and ask how to isolate them without disturbing the user's work.
+- Stage only the approved files with `git add -- <file>...`, verify the staged diff matches the proposal, and commit using the approved subject and body. Do not use `git add .`, `git add -A`, or `git commit -a`.
+- If multiple commits were proposed, identify the files and message for each and obtain confirmation for that plan before creating the commits separately.
+- Report the commit hash and confirm which files were included. If staging or committing fails, report the error without retrying automatically.
 
 ## User Interaction Patterns
 
-- **Default mode**: The agent presents a single consolidated summary with the commit message and doc proposals. Any documentation questions come before the final commit-confirmation question.
-- **Fast mode** (if the user previously said "apply automatically"): The agent applies doc edits and migration snippets immediately after showing the commit message, then reports what changed. It still MUST wait for explicit commit confirmation before staging or committing.
-- **Skip mode**: If the user says "skip", only the commit message and commit-confirmation question are shown; docs are ignored for this round.
-- **Batch mode**: If multiple rounds of edits occurred, the agent groups everything into one commit message and one doc-update block, then asks for commit confirmation.
+- **Default mode**: Present the summary, proposed commit message, and proposed doc edits. Ask about docs first if there are any; ask about staging and committing in a later response after the doc decision.
+- **Skip docs**: If the user says to skip documentation for this round, omit the doc proposal and ask for commit approval for the existing changes only.
+- **Batch mode**: Group edits into one review and group doc proposals into one approval request. Still ask separately before staging and committing.
 
 ## Output Format
 
-Present results as:
+Present the relevant sections and end with only the confirmation question for the current step:
 
-```
+````markdown
 ## Summary of Changes
 <files and one-line intent>
 
@@ -152,9 +158,8 @@ type(scope): subject
 body...
 ```
 
-## Documentation to Update
-- **File**: What changed and proposed snippet
-- **File**: ...
+## Documentation to Update (if applicable)
+- **File**: Outdated section and proposed replacement
 
 ## Lint / Build Reminder
 - <command> (relevant to changed files)
@@ -164,10 +169,9 @@ body...
 
 ## Optional Follow-ups
 - Test gap / version bump / cleanup
+````
 
-## Commit Confirmation
-Should I stage the updated files and commit them using the proposed commit message above?
-```
+End with **Documentation Confirmation** if proposed documentation edits are pending. Otherwise, end with **Commit Confirmation** if git is available.
 
 ## Edge Cases & Safeguards
 
