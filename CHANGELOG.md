@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replaced the root README's skills table with linked skill headings and moved usage instructions and examples into per-skill READMEs. Installation and management commands remain in the root README.
 
 ### Fixed
+- **`diff-and-dish` v0.3.1** — Carries forward relevant commit-message and documentation proposals across edit rounds in the same session, reconciles them with the current changes, and asks for fresh approval of revised proposals.
 - Aligned all `SKILL.md` titles with their current skill names.
 
 ## [0.4.0] - 2026-11-20

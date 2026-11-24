@@ -1,7 +1,7 @@
 ---
 name: diff-and-dish
 description: After file changes, propose a git commit message and any documentation updates. Ask for explicit confirmation before applying the proposed documentation edits, then ask separately before staging and committing. Works in any project, using AGENTS.md doc maps or common conventions.
-version: 0.3.0
+version: 0.3.1
 ---
 
 # diff-and-dish
@@ -35,9 +35,17 @@ This skill is project-agnostic. It inspects the repo to discover structure, doc 
 
 ### Step 1 — Diff Summary
 
-After edits finish, run a lightweight delta review:
+After edits finish, review the full set of in-scope, uncommitted changes from the session, not just the edits from the latest request. Use the current staged and unstaged diffs, new files, and earlier proposals in the conversation to establish scope. Exclude unrelated work; ask if the scope is unclear.
 
-- Show the list of files touched (added / modified / deleted).
+If the user requests more edits before approving documentation or a commit, treat that as a continuation, not as approval. After making the edits, revisit the earlier proposals and reconcile them with the current changes:
+
+- Rewrite the commit message to cover all still-relevant changes, including earlier rounds. Merge overlapping points and drop anything reverted, superseded, or already committed.
+- Carry forward still-relevant pending documentation updates, including migration notes. Merge or rewrite them to reflect the final behavior, drop stale or duplicate items, and respect earlier decisions about edits already applied, declined, or skipped. If previously applied docs now need revision, propose the new edits for approval.
+- Present one refreshed proposal that supersedes the earlier one. Ask for fresh approval for any pending documentation edits first, then separately for the final commit. Earlier approval does not cover a revised proposal.
+
+For the summary:
+
+- Show the list of in-scope files touched (added / modified / deleted).
 - Summarize the intent of the change in one sentence.
 - Note any breaking changes, API removals, or configuration shifts.
 

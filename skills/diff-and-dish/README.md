@@ -9,6 +9,8 @@ Run it after editing, creating, or deleting files. Your agent may select it auto
 1. If documentation updates are proposed, the agent asks whether to apply them and waits for your explicit approval. You can approve all or part of the proposal, or skip it.
 2. After that decision, or right away if no docs need updating, the agent shows the final file list and commit message. It asks separately before staging and committing. Approving docs does not authorize either Git action.
 
+If you request more edits before approving either proposal, the agent refreshes the commit message and pending documentation updates to cover all relevant uncommitted work from the session. It keeps what still applies, removes what no longer does, and asks for fresh approval of the revised proposal.
+
 ## Example prompts
 
 These are prompts for your agent, not shell commands.

@@ -12,7 +12,7 @@ A compatible agent may select a relevant skill automatically, or you can request
 
 ### [diff-and-dish](skills/diff-and-dish/README.md)
 
-Reviews file changes and proposes a commit message, validation checks, and documentation updates, including migration guidance for breaking changes. Asks for explicit approval before applying proposed documentation edits, then asks separately before staging and committing.
+Reviews file changes and proposes a commit message, validation checks, and documentation updates, including migration guidance for breaking changes. Revises proposals across rounds of edits to cover all relevant uncommitted work from the session. Asks for explicit approval before applying proposed documentation edits, then asks separately before staging and committing.
 
 ### [doc-me-up](skills/doc-me-up/README.md)
 
