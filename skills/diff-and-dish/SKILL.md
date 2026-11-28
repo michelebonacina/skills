@@ -1,8 +1,41 @@
 ---
 name: diff-and-dish
-description: After file changes, propose a git commit message and any documentation updates. Ask for explicit confirmation before applying the proposed documentation edits, then ask separately before staging and committing. Works in any project, using AGENTS.md doc maps or common conventions.
-version: 0.3.1
+description: After file changes, propose a git commit message and any documentation updates. Never stages or commits unless the user explicitly asks for it in the current message. Asks for explicit confirmation before applying documentation edits, then separately before staging and committing. Works in any project.
+version: 0.4.0
 ---
+
+## Commit gate (non-negotiable)
+
+This rule overrides every other instruction in this skill, every project preference, and any habit built up during the session:
+
+> **Never run `git add`, `git commit`, `git push`, `git tag`, `git commit --amend`, `git rebase`, `git reset`, `git revert`, `git stash` or `git cherry-pick` unless the user's current message explicitly asks for it.**
+
+### What counts as an explicit request
+
+Only the user's **current** message, using a direct imperative that asks for the action: "commit", "stage and commit", "make the commit", "commit them with the proposed message". If the user writes in another language, the direct imperative equivalent applies.
+
+### What never counts as an explicit request
+
+- "ok", "fine", "good", "perfect", "proceed", "continue", "go ahead";
+- "change the code", "fix", "implement", "integrate", "update the code";
+- "update the documentation", "approve the docs", "apply the doc changes";
+- "same as before", "do it like last time", "use the same message";
+- approval of a proposed commit message;
+- approval of a plan or proposal;
+- silence or no reply;
+- an approval given in an earlier turn, even if identical or repeated.
+
+### Definitions
+
+**Current turn**: only the latest user message that produced this response. Approvals are single-use and do not carry over. Every commit needs a new authorisation in the turn in which it is executed.
+
+**Proposal is not permission**: showing a commit message, or receiving an "ok" on that message, does not authorise staging or committing.
+
+**One action per command**: do not chain `add` and `commit` in one command, and never use `git add .`, `git add -A` or `git commit -a`.
+
+### Fail-safe direction
+
+When in doubt, do not commit. Ask one closed question instead. A deferred commit costs nothing; an unrequested commit costs a history rewrite.
 
 # diff-and-dish
 
@@ -125,7 +158,9 @@ Optionally propose test or validation work:
 
 If the repo contains version files (`package.json`, `Cargo.toml`, `pyproject.toml`, `version.txt`, etc.) and the change is a user-facing release-worthy event, suggest whether a version bump is warranted and which semver level (patch / minor / major).
 
-### Step 8 — Documentation Confirmation
+### Step 8 — Documentation Confirmation (gate)
+
+**Gate**: do not apply any change to documentation files in this turn. Present the proposal and wait for the user's next message.
 
 If there are proposed documentation changes, end the response by asking: *"Should I apply the proposed documentation updates?"* Do not ask to stage and commit in the same response.
 
@@ -134,7 +169,9 @@ If there are proposed documentation changes, end the response by asking: *"Shoul
 - If the user declines or skips the updates, leave the docs untouched and move to Step 9 with the existing changes. If the answer is unclear, ask for clarification; if there is no answer, wait without editing, staging, or committing.
 - If no documentation updates are proposed, skip straight to Step 9.
 
-### Step 9 — Commit Confirmation and Execution
+### Step 9 — Commit Confirmation and Execution (gate)
+
+**Gate**: apply the *Pre-commit checklist* before staging or committing. A commit is allowed only if the user's current message explicitly and directly asks for it. Other actions listed in the commit gate also require an explicit request in the current message.
 
 If Git is available and the directory is a Git repository, show the final list of files and the commit message, revised if needed to reflect the documentation decision. Then ask: *"Should I stage these files and commit them using the proposed message?"*
 
@@ -144,6 +181,30 @@ If Git is available and the directory is a Git repository, show the final list o
 - Stage only the approved files with `git add -- <file>...`, verify the staged diff matches the proposal, and commit using the approved subject and body. Do not use `git add .`, `git add -A`, or `git commit -a`.
 - If multiple commits were proposed, identify the files and message for each and obtain confirmation for that plan before creating the commits separately.
 - Report the commit hash and confirm which files were included. If staging or committing fails, report the error without retrying automatically.
+
+## Pre-commit checklist (mandatory)
+
+Before staging or committing, answer every item in the response:
+
+1. **Authorisation**: quote verbatim the sentence in the current user message that asks for the commit. If there is none, stop here.
+2. **Scope**: list the files to stage. Do they match exactly the approved files?
+3. **Message**: is the message identical to the approved one, with no additions?
+4. **Gate separation**: was a documentation change applied or proposed in the current turn? If yes, documentation must be handled in a separate turn: stop here.
+5. **Request type**: does the current message ask only for a code change, a fix or an analysis? If yes, stop here.
+
+If any item fails, do not stage or commit. End the response with the commit proposal awaiting confirmation.
+
+If all items pass, run one command per action (`git add -- <file>` then `git commit -F <message-file>`) and report the hash and the included files.
+
+## Observed antipatterns (do not repeat)
+
+**Approval carry-over.** Turn 1: "update the documentation and run the commit" → commit executed. Turn 2: same request → commit executed. Turn 3: "change code X" → the agent changed code and documentation and committed. **Error**: turn 3 contained no authorisation. The approvals from turns 1 and 2 were already consumed.
+
+**Gate collapse.** The agent proposes the message and executes it in the same response. **Error**: Steps 8 and 9 require two separate responses, the second triggered by a later user message.
+
+**Documentation scope creep.** A one-line README correction is treated as part of a code change. **Error**: documentation is an independent gate and must be proposed, not applied.
+
+**Indirect request.** "Shall I fix it and then commit?" without a user reply. **Error**: the agent's own question is not an authorisation.
 
 ## User Interaction Patterns
 
