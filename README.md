@@ -34,6 +34,10 @@ Turns a one-sentence feature idea into an implementation plan through a guided i
 
 Teaches a technical skill while you build a real project in small, verified steps. Supports different levels of hands-on work and resuming training across sessions.
 
+### [tube-and-tell](skills/tube-and-tell/README.md)
+
+Retrieves existing YouTube captions for transcripts, timestamped excerpts, and analysis of what is said, without claiming to have watched the video.
+
 ## Installation
 
 From the project where you want to use the skills, run:

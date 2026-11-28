@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **`tube-and-tell` skill** — Retrieves existing YouTube captions for transcripts, timestamped excerpts, and caption-based analysis, with language selection, a `yt-dlp` fallback, and clear access and accuracy limits.
+
 - **`train-on-the-job` skill** — Tutors learners while building real projects in small, explained steps, with optional persistent progress notes and an opt-in project instruction for resuming training across sessions. Includes four working modes, from agent demonstration to independent design and review, and tracks evidence of learner competence separately from project verification.
 
 - **`gl-and-tonic` skill** — Covers GitLab merge requests, issues, CI pipelines, releases, and project inspection via `glab`, with support for self-managed hosts and confirmation before publishing or destructive actions.
