@@ -10,6 +10,10 @@ Each skill lives in its own folder under `skills/` and can be installed for supp
 
 A compatible agent may select a relevant skill automatically, or you can request it by name. Open a skill's guide for usage instructions and example prompts.
 
+### [brick-it](skills/brick-it/README.md)
+
+Guides exploratory work with a coarse blueprint, one small verifiable decision or implementation step at a time, and replanning based on evidence rather than a full plan up front.
+
 ### [diff-and-dish](skills/diff-and-dish/README.md)
 
 Reviews file changes and proposes a commit message, validation checks, and documentation updates, including migration guidance for breaking changes. Revises proposals across rounds of edits to cover all relevant uncommitted work from the session. Requires explicit approval for documentation edits and a direct request in the current message before staging or committing.
